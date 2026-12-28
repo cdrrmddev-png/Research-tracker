@@ -5,6 +5,7 @@ import {
   type DivisionCode,
   type PublicRecord,
 } from './data/libraryData';
+import { STARTER_PUBLIC_RECORDS } from './data/starterCatalog';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { OperationType, db, handleFirestoreError } from './firebase';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -52,8 +53,13 @@ function PortalShell() {
           isoDate: data.isoDate ?? '2026-01-01',
         };
       });
-      setPublicRecords(rows);
+      if (rows.length > 0) {
+        setPublicRecords(rows);
+      } else {
+        setPublicRecords(STARTER_PUBLIC_RECORDS);
+      }
     } catch (err) {
+      setPublicRecords(STARTER_PUBLIC_RECORDS);
       handleFirestoreError(err, OperationType.LIST, 'publicRecords');
     } finally {
       setLoadingPublic(false);

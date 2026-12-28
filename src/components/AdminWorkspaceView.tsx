@@ -46,6 +46,7 @@ import {
   type SensitiveRecord,
   type SharedGrant,
 } from '../data/libraryData';
+import { STARTER_PUBLIC_RECORDS } from '../data/starterCatalog';
 import { AdminRecordModal, type AdminRecordDraft } from './AdminRecordModal';
 
 type AdminTab = 'tracker' | 'drive' | 'grants' | 'staff';
@@ -428,6 +429,49 @@ export function AdminWorkspaceView({ onPublicCatalogChanged }: AdminWorkspaceVie
     }
   };
 
+  const handlePublishStarterCatalog = async () => {
+    if (!user) return;
+    setImportStatus('Publishing sanitized recent studies to the public Library…');
+    try {
+      const existingSnap = await getDocs(
+        query(collection(db, 'publicRecords'), limit(100))
+      );
+      const existingIds = new Set(existingSnap.docs.map((d) => d.id));
+      const toCreate = STARTER_PUBLIC_RECORDS.filter((r) => !existingIds.has(r.id));
+
+      if (toCreate.length === 0) {
+        setImportStatus('All 8 recent sanitized studies are already published.');
+        onPublicCatalogChanged();
+        return;
+      }
+
+      const batch = writeBatch(db);
+      toCreate.forEach((rec) => {
+        batch.set(doc(db, 'publicRecords', rec.id), {
+          title: rec.title,
+          summary: rec.summary,
+          researchers: rec.researchers,
+          institution: rec.institution,
+          institutionShort: rec.institutionShort,
+          divisions: rec.divisions,
+          status: rec.status,
+          dateReceived: rec.dateReceived,
+          isoDate: rec.isoDate,
+          createdByUid: user.uid,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      });
+      await batch.commit();
+      setImportStatus(
+        `Published ${toCreate.length} sanitized studies to Firestore public catalog.`
+      );
+      onPublicCatalogChanged();
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, 'publicRecords');
+    }
+  };
+
   const handleSaveDriveSettings = async (e: FormEvent) => {
     e.preventDefault();
     if (!user) return;
@@ -660,6 +704,14 @@ export function AdminWorkspaceView({ onPublicCatalogChanged }: AdminWorkspaceVie
                 onChange={(e) => void handleCsvImport(e)}
                 className="hidden"
               />
+              <button
+                type="button"
+                onClick={() => void handlePublishStarterCatalog()}
+                className="inline-flex items-center gap-1.5 rounded border border-[#CBD2DC] bg-white px-3 py-2 text-xs font-medium text-[#0F2A43] hover:bg-[#F1F4F8]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Publish Recent (8)
+              </button>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
