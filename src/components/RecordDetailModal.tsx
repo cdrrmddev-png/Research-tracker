@@ -1,32 +1,24 @@
-import { useEffect, useState } from 'react';
-import { ArrowUpRight, Check, Copy, FolderOpen, X } from 'lucide-react';
+import { useEffect } from 'react';
+import { FolderLock, X } from 'lucide-react';
 import {
   DIVISION_MAP,
-  EXTERNAL_LINKS,
-  formatIcLabel,
   getStatusTextClass,
-  type ResearchRecord,
+  type PublicRecord,
 } from '../data/libraryData';
 
 interface RecordDetailModalProps {
-  record: ResearchRecord | null;
+  record: PublicRecord | null;
   onClose: () => void;
-  onOpenDocuments: () => void;
+  onOpenMyFiles: () => void;
   onOpenSubmit: () => void;
 }
 
 export function RecordDetailModal({
   record,
   onClose,
-  onOpenDocuments,
+  onOpenMyFiles,
   onOpenSubmit,
 }: RecordDetailModalProps) {
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    setCopied(false);
-  }, [record?.id]);
-
   useEffect(() => {
     if (!record) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -37,18 +29,6 @@ export function RecordDetailModal({
   }, [record, onClose]);
 
   if (!record) return null;
-
-  const icLabel = formatIcLabel(record.icNumber);
-
-  const handleCopyIc = async () => {
-    try {
-      await navigator.clipboard.writeText(icLabel);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
-    }
-  };
 
   return (
     <div
@@ -65,7 +45,7 @@ export function RecordDetailModal({
         <div className="sticky top-0 flex items-start justify-between gap-4 border-b border-[#E2E6EC] bg-white px-6 py-4">
           <div>
             <p className="font-mono text-xs text-[#64748B] tabular-nums">
-              {icLabel} &middot; Received {record.dateReceived} &middot;{' '}
+              Received {record.dateReceived} &middot;{' '}
               <span className={`font-medium ${getStatusTextClass(record.status)}`}>
                 {record.status}
               </span>
@@ -95,7 +75,7 @@ export function RecordDetailModal({
                 Researcher(s)
               </dt>
               <dd className="text-[#0F2A43] sm:col-span-2">
-                {record.researchers.join(', ')}
+                {record.researchers.join(', ') || 'Not listed'}
               </dd>
             </div>
 
@@ -106,25 +86,16 @@ export function RecordDetailModal({
               <dd className="text-[#0F2A43] sm:col-span-2">{record.institution}</dd>
             </div>
 
-            <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3 sm:gap-4">
-              <dt className="text-xs font-medium uppercase tracking-wider text-[#64748B]">
-                Route Description
-              </dt>
-              <dd className="leading-relaxed text-[#334155] sm:col-span-2">
-                {record.routeDescription}
-              </dd>
-            </div>
-
-            <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3 sm:gap-4">
-              <dt className="text-xs font-medium uppercase tracking-wider text-[#64748B]">
-                CDRRMD Action
-              </dt>
-              <dd className="text-[#0F2A43] sm:col-span-2">
-                <span className={`font-medium ${getStatusTextClass(record.status)}`}>
-                  {record.actionTaken}
-                </span>
-              </dd>
-            </div>
+            {record.summary && (
+              <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3 sm:gap-4">
+                <dt className="text-xs font-medium uppercase tracking-wider text-[#64748B]">
+                  Scope Summary
+                </dt>
+                <dd className="leading-relaxed text-[#334155] sm:col-span-2">
+                  {record.summary}
+                </dd>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3 sm:gap-4">
               <dt className="text-xs font-medium uppercase tracking-wider text-[#64748B]">
@@ -135,71 +106,43 @@ export function RecordDetailModal({
                   ? record.divisions
                       .map((code) => `${DIVISION_MAP[code].name} (${code})`)
                       .join(' · ')
-                  : 'No division endorsement recorded'}
+                  : 'General department review'}
               </dd>
             </div>
 
             <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3 sm:gap-4">
               <dt className="text-xs font-medium uppercase tracking-wider text-[#64748B]">
-                Reference File
+                Files &amp; Attachments
               </dt>
-              <dd className="break-all font-mono text-xs text-[#334155] sm:col-span-2">
-                {record.fileName || 'No file name logged yet'}
+              <dd className="text-[#475569] sm:col-span-2">
+                Internal documents and request scans are restricted. If CDRRMD staff
+                shared files with your Google account, view them under My Files.
               </dd>
             </div>
           </dl>
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E6EC] pt-5">
+          <div className="mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-[#E2E6EC] pt-5">
             <button
               type="button"
-              onClick={handleCopyIc}
-              className="inline-flex items-center gap-1.5 rounded border border-[#CBD2DC] bg-white px-3 py-2 text-xs font-medium text-[#0F2A43] transition-colors hover:bg-[#F1F4F8]"
+              onClick={() => {
+                onClose();
+                onOpenMyFiles();
+              }}
+              className="inline-flex items-center gap-1.5 rounded border border-[#CBD2DC] bg-white px-3.5 py-2 text-xs font-medium text-[#0F2A43] transition-colors hover:bg-[#F1F4F8]"
             >
-              {copied ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-[#166534]" />
-                  Copied {icLabel}
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" />
-                  Copy {icLabel}
-                </>
-              )}
+              <FolderLock className="h-3.5 w-3.5" />
+              My Shared Files
             </button>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenDocuments();
-                }}
-                className="inline-flex items-center gap-1.5 rounded border border-[#CBD2DC] bg-white px-3.5 py-2 text-xs font-medium text-[#0F2A43] transition-colors hover:bg-[#F1F4F8]"
-              >
-                <FolderOpen className="h-3.5 w-3.5" />
-                View in Documents
-              </button>
-              <a
-                href={EXTERNAL_LINKS.DRIVE_FOLDER_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded border border-[#CBD2DC] bg-white px-3.5 py-2 text-xs font-medium text-[#1E4F8A] transition-colors hover:bg-[#F1F4F8]"
-              >
-                Open Drive Folder
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenSubmit();
-                }}
-                className="inline-flex items-center gap-1.5 rounded bg-[#0F2A43] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#1E4F8A]"
-              >
-                Submit Update
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenSubmit();
+              }}
+              className="inline-flex items-center gap-1.5 rounded bg-[#0F2A43] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#1E4F8A]"
+            >
+              Request Data
+            </button>
           </div>
         </div>
       </div>

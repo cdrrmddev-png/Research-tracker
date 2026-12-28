@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowUpRight, RefreshCw } from 'lucide-react';
-import { EXTERNAL_LINKS } from '../data/libraryData';
+import { PUBLIC_LINKS } from '../data/libraryData';
 
 export function JotformView() {
   const [loading, setLoading] = useState(true);
@@ -23,7 +23,7 @@ export function JotformView() {
           </h2>
           <p className="mt-1.5 max-w-2xl text-sm text-[#475569]">
             Submit your request or research documentation directly below. Keep your
-            confirmation details or assigned IC number for tracking.
+            confirmation details or assigned reference number for department follow-up.
           </p>
         </div>
 
@@ -37,7 +37,7 @@ export function JotformView() {
             Reload Form
           </button>
           <a
-            href={EXTERNAL_LINKS.JOTFORM_URL}
+            href={PUBLIC_LINKS.JOTFORM_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 whitespace-nowrap rounded bg-[#0F2A43] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#1E4F8A]"
@@ -54,7 +54,7 @@ export function JotformView() {
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#CBD2DC] border-t-[#0F2A43]" />
             <p className="mt-3 text-sm text-[#475569]">Loading Jotform submission portal…</p>
             <a
-              href={EXTERNAL_LINKS.JOTFORM_URL}
+              href={PUBLIC_LINKS.JOTFORM_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-2 text-xs font-medium text-[#1E4F8A] underline"
@@ -66,7 +66,7 @@ export function JotformView() {
 
         <iframe
           key={frameKey}
-          src={EXTERNAL_LINKS.JOTFORM_URL}
+          src={PUBLIC_LINKS.JOTFORM_URL}
           title="CDRRMD Jotform Submission Form"
           onLoad={() => setLoading(false)}
           className="h-[780px] w-full border-0 bg-white"
@@ -77,12 +77,12 @@ export function JotformView() {
       <p className="mt-3 text-xs text-[#64748B]">
         Hosted securely on Jotform &middot;{' '}
         <a
-          href={EXTERNAL_LINKS.JOTFORM_URL}
+          href={PUBLIC_LINKS.JOTFORM_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="font-medium text-[#1E4F8A] hover:underline"
         >
-          {EXTERNAL_LINKS.JOTFORM_URL}
+          {PUBLIC_LINKS.JOTFORM_URL}
         </a>
       </p>
     </div>

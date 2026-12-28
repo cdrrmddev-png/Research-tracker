@@ -1,8 +1,10 @@
 export type DivisionCode = 'HMD' | 'PDMD' | 'DPD' | 'ROD';
 
+export type PublicStatus = 'Endorsed' | 'Validation';
 export type RecordStatus = 'Endorsed' | 'Validation' | 'Cancelled';
+export type SensitivityLevel = 'public' | 'restricted' | 'confidential';
 
-export type AppView = 'library' | 'tracker' | 'documents' | 'submit' | 'guide';
+export type AppView = 'library' | 'my-files' | 'submit' | 'guide' | 'admin';
 
 export interface DivisionInfo {
   code: DivisionCode;
@@ -12,32 +14,78 @@ export interface DivisionInfo {
   accentHex: string;
 }
 
-export interface ResearchRecord {
+export interface PublicRecord {
   id: string;
+  title: string;
+  summary: string;
+  researchers: string[];
+  institution: string;
+  institutionShort: string;
+  divisions: DivisionCode[];
+  status: PublicStatus;
   dateReceived: string;
   isoDate: string;
+  createdByUid?: string;
+}
+
+export interface SensitiveRecord {
+  id: string;
   icNumber: string;
+  dateReceived: string;
+  isoDate: string;
+  title: string;
+  hasFormalTitle: boolean;
   routeDescription: string;
   researchers: string[];
   institution: string;
   institutionShort: string;
-  title: string;
-  hasFormalTitle: boolean;
+  divisions: DivisionCode[];
   actionTaken: string;
   status: RecordStatus;
-  divisions: DivisionCode[];
+  sensitivity: SensitivityLevel;
   fileName: string;
+  fileUrl: string;
+  internalNotes: string;
+  publishedToPublic: boolean;
+  createdByUid?: string;
 }
 
-export const EXTERNAL_LINKS = {
+export interface SharedGrant {
+  id: string;
+  recordId: string;
+  recordTitle: string;
+  researcherEmail: string;
+  fileLabel: string;
+  fileUrl: string;
+  note: string;
+  grantedByUid: string;
+}
+
+export interface PrivateRepositorySettings {
+  driveFolderUrl: string;
+  driveFolderId: string;
+  seedCompleted: boolean;
+}
+
+export const PUBLIC_LINKS = {
   JOTFORM_URL: 'https://form.jotform.com/263068450971462',
-  DRIVE_FOLDER_ID: '19YU5KHzCs3XOKXOMyLMMGb4a6Wg4AQc5',
-  DRIVE_FOLDER_URL:
-    'https://drive.google.com/drive/folders/19YU5KHzCs3XOKXOMyLMMGb4a6Wg4AQc5',
-  DRIVE_EMBED_LIST_URL:
-    'https://drive.google.com/embeddedfolderview?id=19YU5KHzCs3XOKXOMyLMMGb4a6Wg4AQc5#list',
-  DRIVE_EMBED_GRID_URL:
-    'https://drive.google.com/embeddedfolderview?id=19YU5KHzCs3XOKXOMyLMMGb4a6Wg4AQc5#grid',
+} as const;
+
+export const FIELD_LIMITS = {
+  TITLE_MAX: 300,
+  SUMMARY_MAX: 600,
+  ROUTE_MAX: 600,
+  IC_MAX: 60,
+  DATE_MAX: 40,
+  INSTITUTION_MAX: 200,
+  INSTITUTION_SHORT_MAX: 40,
+  ACTION_MAX: 200,
+  FILENAME_MAX: 260,
+  URL_MAX: 500,
+  NOTES_MAX: 1000,
+  EMAIL_MAX: 200,
+  NAME_MAX: 120,
+  RESEARCHERS_MAX: 10,
 } as const;
 
 export const DIVISIONS: DivisionInfo[] = [
@@ -83,193 +131,10 @@ export const DIVISION_MAP: Record<DivisionCode, DivisionInfo> = DIVISIONS.reduce
   {} as Record<DivisionCode, DivisionInfo>
 );
 
-export const TRACKER_RECORDS: ResearchRecord[] = [
-  {
-    id: 'rec-4755',
-    dateReceived: '7 Oct 26',
-    isoDate: '2026-10-07',
-    icNumber: '4755',
-    routeDescription: 'Request for Validators for Research',
-    researchers: ['Engr. Wen Kok L. Chiang II'],
-    institution: 'Father Saturnino Urios University (FSUU) - Graduate School',
-    institutionShort: 'FSUU Graduate School',
-    title:
-      'Implementation of Risk Disaster and Management of Barangays Along the Agusan River in Butuan City',
-    hasFormalTitle: true,
-    actionTaken: 'Research Instrument Validation Form and result',
-    status: 'Validation',
-    divisions: [],
-    fileName: '2026-10-07_IC-4755',
-  },
-  {
-    id: 'rec-ocm-20261007',
-    dateReceived: '7 Oct 26',
-    isoDate: '2026-10-07',
-    icNumber: '[FROM OCM]',
-    routeDescription: 'Request for Validators for Research',
-    researchers: ['Engr. Wen Kok L. Chiang II'],
-    institution: 'Father Saturnino Urios University (FSUU) - Graduate School',
-    institutionShort: 'FSUU Graduate School',
-    title:
-      'Implementation of Risk Disaster and Management of Barangays Along the Agusan River in Butuan City',
-    hasFormalTitle: true,
-    actionTaken: 'Research Instrument Validation Form and result',
-    status: 'Validation',
-    divisions: [],
-    fileName: '2026-10-07_CGB_Request for Validators for Research',
-  },
-  {
-    id: 'rec-4661',
-    dateReceived: '10 Oct 26',
-    isoDate: '2026-10-10',
-    icNumber: '4661',
-    routeDescription:
-      'Request for Hazard, Disaster Risk, and Climate-Related Data for Research Study',
-    researchers: ['Shanaiah Isabel Minoza', 'Jiferjuen G. Gonzaga'],
-    institution:
-      'University of Science and Technology of Southern Philippines (USTP)',
-    institutionShort: 'USTP',
-    title:
-      'Mixed-Use Commercial: Proposed Riverfront Cultural Mixed-Use Development Complex in Butuan City',
-    hasFormalTitle: true,
-    actionTaken: 'Endorsed to HMD',
-    status: 'Endorsed',
-    divisions: ['HMD'],
-    fileName:
-      '2026-10-05-IC_4661_Request for Hazard, Disaster Risk, and Climate-Related Data for Research Study.pdf',
-  },
-  {
-    id: 'rec-5223',
-    dateReceived: '27 Oct 26',
-    isoDate: '2026-10-27',
-    icNumber: '5223',
-    routeDescription:
-      'Req. for Data Regarding Reported Accidents, Fire Incidents, and other Household Emergencies',
-    researchers: ['Marc Jed Lague'],
-    institution: 'Father Saturnino Urios University (FSUU)',
-    institutionShort: 'FSUU',
-    title:
-      'First-Aid Knowledge and Self-Reported Emergency Practices among Household Heads',
-    hasFormalTitle: true,
-    actionTaken: 'Endorsed to HMD',
-    status: 'Endorsed',
-    divisions: ['HMD'],
-    fileName: '2026-10-27 IC-5223 RESEARCH.pdf',
-  },
-  {
-    id: 'rec-5365',
-    dateReceived: '17 Nov 26',
-    isoDate: '2026-11-17',
-    icNumber: '5365',
-    routeDescription:
-      'Request Access to Data Related to Disaster and Preparedness Measures for Research Purposes',
-    researchers: ['Almera Rose C. Alianza'],
-    institution: 'Father Saturnino Urios University (FSUU)',
-    institutionShort: 'FSUU',
-    title: 'Data Related to Disaster and Preparedness Measures (Untitled Request)',
-    hasFormalTitle: false,
-    actionTaken: 'CANCELLED',
-    status: 'Cancelled',
-    divisions: [],
-    fileName:
-      'Scan2026-11-16 IC-5365 RESEARCH Data Related to Disaster Preparedness.pdf',
-  },
-  {
-    id: 'rec-5857',
-    dateReceived: '26 Nov 26',
-    isoDate: '2026-11-26',
-    icNumber: '5857',
-    routeDescription:
-      'Request Data and Records of Road Crash Accident for Thesis Entitled "Developing GIS-Based Spatial Optimization Map for Emergency Response Station Coverage in Road Accident-Prone Areas of Butuan City"',
-    researchers: ['Quinn Ralph Gabrielle O. Decena'],
-    institution: 'Caraga State University (CSU)',
-    institutionShort: 'CSU',
-    title:
-      'Developing GIS-Based Spatial Optimization Map for Emergency Response Station Coverage in Road Accident-Prone Areas of Butuan City',
-    hasFormalTitle: true,
-    actionTaken: 'Endorsed to HMD',
-    status: 'Endorsed',
-    divisions: ['HMD'],
-    fileName: '2026-11-27 IC-5857 RESEARCH.pdf',
-  },
-  {
-    id: 'rec-6287',
-    dateReceived: '15 Dec 26',
-    isoDate: '2026-12-15',
-    icNumber: '6287',
-    routeDescription:
-      'Req. for Geographic and Environmental Data Covering All Puroks of Brgy Lumbocan for Academic Research and Thesis Purpose',
-    researchers: ['Kyle Andrew P. Ancheta'],
-    institution: 'Caraga State University (CSU)',
-    institutionShort: 'CSU',
-    title:
-      'Geographic and Environmental Data Covering All Puroks of Brgy Lumbocan for Academic Research and Thesis Purpose',
-    hasFormalTitle: true,
-    actionTaken: 'Endorsed to HMD',
-    status: 'Endorsed',
-    divisions: ['HMD'],
-    fileName: '12-16-26 IC-6287 RESEARCH.pdf',
-  },
-  {
-    id: 'rec-6311',
-    dateReceived: '15 Dec 26',
-    isoDate: '2026-12-15',
-    icNumber: '6311',
-    routeDescription:
-      'Request for Access to Disaster Preparedness Reference Materials for Research',
-    researchers: ['Mariel G. Cabusao'],
-    institution: 'Merchant Marine Academy of Caraga, Inc.',
-    institutionShort: 'MMAC',
-    title:
-      'Disaster Preparedness Reference Materials Request (Untitled Request)',
-    hasFormalTitle: false,
-    actionTaken: 'Endorsed to DPD',
-    status: 'Endorsed',
-    divisions: ['DPD'],
-    fileName: '12-16-26 IC-6311 RESEARCH.pdf',
-  },
-  {
-    id: 'rec-6312',
-    dateReceived: '16 Dec 26',
-    isoDate: '2026-12-16',
-    icNumber: '6312',
-    routeDescription:
-      'Request for Available Disaster Risk and Hazard Information for the Selected Thesis Title: A Proposed Veterinary Medical and Zoonotic Disease Research Complex in Caraga',
-    researchers: ['Jebert S. Managuit', 'Cyriel Auditor', 'Yuri Dianalan'],
-    institution:
-      'University of Science and Technology of Southern Philippines (USTP)',
-    institutionShort: 'USTP',
-    title:
-      'A Proposed Veterinary Medical and Zoonotic Disease Research Complex in Caraga',
-    hasFormalTitle: true,
-    actionTaken: 'Endorsed to HMD, PDMD',
-    status: 'Endorsed',
-    divisions: ['HMD', 'PDMD'],
-    fileName: '12-16-26 IC-6312 RESEARCH.pdf',
-  },
-  {
-    id: 'rec-6313',
-    dateReceived: '16 Dec 26',
-    isoDate: '2026-12-16',
-    icNumber: '6313',
-    routeDescription:
-      'Request for Available Disaster Risk and Hazard Information for the Selected Thesis Title: A Proposed Integrated Entertainment Lifestyle District in Butuan City',
-    researchers: ['Jana Kathryn B. Agustin', 'Honey Mae D. Tan'],
-    institution:
-      'University of Science and Technology of Southern Philippines (USTP)',
-    institutionShort: 'USTP',
-    title:
-      'A Proposed Integrated Entertainment Lifestyle District in Butuan City',
-    hasFormalTitle: true,
-    actionTaken: 'Endorsed to HMD, PDMD',
-    status: 'Endorsed',
-    divisions: ['HMD', 'PDMD'],
-    fileName: '',
-  },
-];
-
 export function formatIcLabel(icNumber: string): string {
-  return icNumber.startsWith('[') ? icNumber : `IC-${icNumber}`;
+  const cleaned = icNumber.trim();
+  if (!cleaned) return 'Unassigned';
+  return cleaned.startsWith('[') ? cleaned : `IC-${cleaned}`;
 }
 
 export function getStatusTextClass(status: RecordStatus): string {
@@ -283,14 +148,27 @@ export function getStatusTextClass(status: RecordStatus): string {
   }
 }
 
-export function getUniqueInstitutions(records: ResearchRecord[]): string[] {
-  return Array.from(new Set(records.map((r) => r.institutionShort))).sort((a, b) =>
-    a.localeCompare(b)
-  );
+export function getSensitivityTextClass(level: SensitivityLevel): string {
+  switch (level) {
+    case 'public':
+      return 'text-[#166534]';
+    case 'restricted':
+      return 'text-[#92400E]';
+    case 'confidential':
+      return 'text-[#991B1B]';
+  }
+}
+
+export function getUniqueInstitutions(
+  records: Array<{ institutionShort: string }>
+): string[] {
+  return Array.from(
+    new Set(records.map((r) => r.institutionShort).filter(Boolean))
+  ).sort((a, b) => a.localeCompare(b));
 }
 
 export function getResearcherCounts(
-  records: ResearchRecord[]
+  records: Array<{ researchers: string[] }>
 ): Array<{ name: string; count: number }> {
   const tally = new Map<string, number>();
   records.forEach((record) => {
@@ -303,6 +181,138 @@ export function getResearcherCounts(
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
+export function sanitizeHttpsUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') return '';
+    // Strip common tracking query params like fbclid
+    parsed.searchParams.delete('fbclid');
+    return parsed.toString().slice(0, FIELD_LIMITS.URL_MAX);
+  } catch {
+    return '';
+  }
+}
+
+export function extractDriveFolderId(url: string): string {
+  const match = url.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+  if (match) return match[1].slice(0, 128);
+  const idMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (idMatch) return idMatch[1].slice(0, 128);
+  return '';
+}
+
+export function slugifyRecordId(seed: string): string {
+  const cleaned = seed
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80);
+  return cleaned || `rec-${Date.now()}`;
+}
+
+export function parseCsvLine(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    const next = text[i + 1];
+
+    if (inQuotes) {
+      if (ch === '"' && next === '"') {
+        cell += '"';
+        i += 1;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(cell.trim());
+      cell = '';
+    } else if (ch === '\n') {
+      row.push(cell.trim());
+      if (row.some((v) => v.length > 0)) rows.push(row);
+      row = [];
+      cell = '';
+    } else if (ch !== '\r') {
+      cell += ch;
+    }
+  }
+  row.push(cell.trim());
+  if (row.some((v) => v.length > 0)) rows.push(row);
+  return rows;
+}
+
+const MONTH_MAP: Record<string, string> = {
+  jan: '01',
+  feb: '02',
+  mar: '03',
+  apr: '04',
+  may: '05',
+  jun: '06',
+  jul: '07',
+  aug: '08',
+  sep: '09',
+  oct: '10',
+  nov: '11',
+  dec: '12',
+};
+
+export function toIsoDate(label: string): string {
+  const m = label.trim().match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{2,4})$/);
+  if (m) {
+    const day = m[1].padStart(2, '0');
+    const month = MONTH_MAP[m[2].toLowerCase()] ?? '01';
+    const year = m[3].length === 2 ? `20${m[3]}` : m[3];
+    return `${year}-${month}-${day}`;
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(label.trim())) return label.trim();
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+    now.getDate()
+  ).padStart(2, '0')}`;
+}
+
+export function deriveInstitutionShort(full: string): string {
+  const paren = full.match(/\(([A-Z0-9]{2,8})\)/);
+  if (paren) {
+    if (/graduate school/i.test(full)) return `${paren[1]} Graduate School`.slice(0, 40);
+    return paren[1].slice(0, 40);
+  }
+  if (/merchant marine academy of caraga/i.test(full)) return 'MMAC';
+  return full.slice(0, 40);
+}
+
+export function parseDivisionsFromAction(actionTaken: string): DivisionCode[] {
+  const found: DivisionCode[] = [];
+  (['HMD', 'PDMD', 'DPD', 'ROD'] as DivisionCode[]).forEach((code) => {
+    if (new RegExp(`\\b${code}\\b`, 'i').test(actionTaken)) found.push(code);
+  });
+  return found;
+}
+
+export function parseStatusFromAction(actionTaken: string): RecordStatus {
+  if (/cancel/i.test(actionTaken)) return 'Cancelled';
+  if (/validat/i.test(actionTaken)) return 'Validation';
+  return 'Endorsed';
+}
+
+export function parseResearchersCell(raw: string): string[] {
+  return raw
+    .split(/\r?\n|;/)
+    .map((part) => part.replace(/^[\s\-•]+/, '').replace(/\s*\.\s*/g, ' ').replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .slice(0, FIELD_LIMITS.RESEARCHERS_MAX)
+    .map((name) => name.slice(0, FIELD_LIMITS.NAME_MAX));
+}
+
 function escapeCsvCell(value: string): string {
   if (value.includes('"') || value.includes(',') || value.includes('\n')) {
     return `"${value.replace(/"/g, '""')}"`;
@@ -310,7 +320,7 @@ function escapeCsvCell(value: string): string {
   return value;
 }
 
-export function exportRecordsToCsv(records: ResearchRecord[]): void {
+export function exportSensitiveRecordsToCsv(records: SensitiveRecord[]): void {
   const header = [
     'Date Received',
     'IC - Number',
@@ -319,6 +329,8 @@ export function exportRecordsToCsv(records: ResearchRecord[]): void {
     'Institution of Researcher',
     'Research Title',
     'CDRRMD Actions Taken',
+    'Sensitivity',
+    'Published',
     'File',
   ];
   const rows = records.map((r) => [
@@ -329,6 +341,8 @@ export function exportRecordsToCsv(records: ResearchRecord[]): void {
     r.institution,
     r.hasFormalTitle ? r.title : '-',
     r.actionTaken,
+    r.sensitivity,
+    r.publishedToPublic ? 'Yes' : 'No',
     r.fileName,
   ]);
   const csv = [header, ...rows]
@@ -339,7 +353,7 @@ export function exportRecordsToCsv(records: ResearchRecord[]): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'cdrrmd-research-tracker.csv';
+  link.download = 'cdrrmd-internal-tracker.csv';
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

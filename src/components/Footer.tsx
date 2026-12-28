@@ -1,11 +1,14 @@
 import { ArrowUpRight } from 'lucide-react';
-import { EXTERNAL_LINKS, type AppView } from '../data/libraryData';
+import { PUBLIC_LINKS, type AppView } from '../data/libraryData';
+import { useAuth } from '../context/AuthContext';
 
 interface FooterProps {
   onNavigate: (view: AppView) => void;
 }
 
 export function Footer({ onNavigate }: FooterProps) {
+  const { isAdmin } = useAuth();
+
   return (
     <footer className="mt-16 border-t border-[#E2E6EC] bg-white">
       <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 py-8 sm:flex-row sm:items-center sm:px-6 lg:px-8">
@@ -29,20 +32,20 @@ export function Footer({ onNavigate }: FooterProps) {
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-[#475569]">
           <button
             type="button"
-            onClick={() => onNavigate('tracker')}
+            onClick={() => onNavigate('my-files')}
             className="hover:text-[#0F2A43]"
           >
-            Research Tracker
+            My Shared Files
           </button>
           <button
             type="button"
             onClick={() => onNavigate('guide')}
             className="hover:text-[#0F2A43]"
           >
-            Contributor Guide
+            Access Guide
           </button>
           <a
-            href={EXTERNAL_LINKS.JOTFORM_URL}
+            href={PUBLIC_LINKS.JOTFORM_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 hover:text-[#0F2A43]"
@@ -50,15 +53,15 @@ export function Footer({ onNavigate }: FooterProps) {
             Jotform Portal
             <ArrowUpRight className="h-3 w-3" />
           </a>
-          <a
-            href={EXTERNAL_LINKS.DRIVE_FOLDER_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 hover:text-[#0F2A43]"
-          >
-            Google Drive Repository
-            <ArrowUpRight className="h-3 w-3" />
-          </a>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => onNavigate('admin')}
+              className="hover:text-[#0F2A43]"
+            >
+              Admin Workspace
+            </button>
+          )}
         </div>
       </div>
     </footer>
