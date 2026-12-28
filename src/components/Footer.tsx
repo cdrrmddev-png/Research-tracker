@@ -11,7 +11,7 @@ export function Footer({ onNavigate }: FooterProps) {
       <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 py-8 sm:flex-row sm:items-center sm:px-6 lg:px-8">
         <div className="flex items-center gap-3">
           <img
-            src="/assets/cdrrmd-logo.png"
+            src={`${import.meta.env.BASE_URL}assets/cdrrmd-logo.png`}
             alt="Butuan City CDRRMD Seal"
             referrerPolicy="no-referrer"
             className="h-9 w-9 shrink-0 object-contain"

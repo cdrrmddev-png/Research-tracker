@@ -32,7 +32,7 @@ export function Header({ activeView, onSelectView }: HeaderProps) {
           className="flex shrink-0 items-center gap-2.5 text-left whitespace-nowrap"
         >
           <img
-            src="/assets/cdrrmd-logo.png"
+            src={`${import.meta.env.BASE_URL}assets/cdrrmd-logo.png`}
             alt="Butuan City CDRRMD Seal"
             referrerPolicy="no-referrer"
             className="h-8 w-8 shrink-0 object-contain"
